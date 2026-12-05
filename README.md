@@ -1,9 +1,9 @@
 # Soundcoree
 
-A clean 4x2 home screen widget for Soundcore P40i earbuds:
+A slim 4x1 home screen widget for Soundcore P40i earbuds:
 
 - Switch between **Noise Cancelling**, **Normal** and **Transparency** with one tap
-- Tap the header to refresh
+- A button turns green only once the earbuds confirm the switch
 
 ## Install
 

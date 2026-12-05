@@ -120,7 +120,7 @@ class SoundcoreClient(private val device: BluetoothDevice) {
      * Connects, reads the current state and, if [setMode] is given, switches
      * to that mode. Returns the latest state.
      */
-    fun exchange(setMode: Int?, timeoutMs: Long = 9000): EarbudsState {
+    fun exchange(setMode: Int?, timeoutMs: Long = 12000): EarbudsState {
         var lastError: Exception? = null
         for (uuid in candidateUuids()) {
             try {
@@ -160,10 +160,11 @@ class SoundcoreClient(private val device: BluetoothDevice) {
                 modes[0] = setMode.toByte()
                 out.write(Proto.build(0x06, 0x81, modes))
                 out.flush()
-                // The earbuds take a moment to switch, so asking right away
-                // returns the old mode. Ask again after a pause, a few times.
-                for (attempt in 1..4) {
-                    Thread.sleep(700)
+                // The earbuds take a moment to switch, so keep asking every
+                // half second until they report the new mode, for up to 5 s.
+                val deadline = System.currentTimeMillis() + 5000
+                while (System.currentTimeMillis() < deadline) {
+                    Thread.sleep(500)
                     out.write(Proto.build(0x01, 0x01))
                     out.flush()
                     state = parseState(reader.waitFor(0x01, 0x01).body)

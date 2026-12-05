@@ -1,137 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A 4x1 strip: three mode buttons. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:clipToOutline="true"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="6dp">
 
-    <!-- Header: name + status (tap to refresh) -->
     <LinearLayout
-        android:id="@+id/header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp">
+        android:id="@+id/btn_nc"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/btn_off"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="2dp">
+
+        <ImageView
+            android:id="@+id/icon_nc"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_nc" />
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/device_name"
-            android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/status"
+            android:id="@+id/label_nc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:maxLines="1"
-            android:text="@string/tap_to_refresh"
-            android:textColor="#99FFFFFF"
+            android:text="@string/mode_nc"
+            android:textColor="#E6FFFFFF"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Mode buttons -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:id="@+id/btn_normal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
         android:layout_weight="1"
-        android:minHeight="56dp"
-        android:orientation="horizontal">
+        android:background="@drawable/btn_off"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="2dp">
 
-        <LinearLayout
-            android:id="@+id/btn_nc"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/btn_off"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+        <ImageView
+            android:id="@+id/icon_normal"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_normal" />
 
-            <ImageView
-                android:id="@+id/icon_nc"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_nc" />
+        <TextView
+            android:id="@+id/label_normal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:text="@string/mode_normal"
+            android:textColor="#E6FFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
 
-            <TextView
-                android:id="@+id/label_nc"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="@string/mode_nc"
-                android:textColor="#E6FFFFFF"
-                android:textSize="14sp" />
-        </LinearLayout>
+    <LinearLayout
+        android:id="@+id/btn_trans"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/btn_off"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="2dp">
 
-        <LinearLayout
-            android:id="@+id/btn_normal"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:background="@drawable/btn_off"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+        <ImageView
+            android:id="@+id/icon_trans"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_transparency" />
 
-            <ImageView
-                android:id="@+id/icon_normal"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_normal" />
-
-            <TextView
-                android:id="@+id/label_normal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="@string/mode_normal"
-                android:textColor="#E6FFFFFF"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btn_trans"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/btn_off"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
-
-            <ImageView
-                android:id="@+id/icon_trans"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_transparency" />
-
-            <TextView
-                android:id="@+id/label_trans"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="@string/mode_transparency"
-                android:textColor="#E6FFFFFF"
-                android:textSize="14sp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/label_trans"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:text="@string/mode_transparency"
+            android:textColor="#E6FFFFFF"
+            android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

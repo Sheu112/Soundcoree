@@ -7,19 +7,17 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateFormat
 import android.widget.RemoteViews
-import java.util.Date
 
 class EarbudsWidget : AppWidgetProvider() {
 
     companion object {
         const val ACTION_SET_MODE = "com.sheu.soundcoree.SET_MODE"
-        const val ACTION_REFRESH = "com.sheu.soundcoree.REFRESH"
         const val EXTRA_MODE = "mode"
 
         private const val ON_TEXT = 0xFF0F2410.toInt()
         private const val OFF_TEXT = 0xE6FFFFFF.toInt()
+        private const val PENDING_TEXT = 0xFF8FD694.toInt()
 
         /** Runs [work] off the main thread, keeping the receiver alive until done. */
         fun runAsync(receiver: BroadcastReceiver, work: () -> Unit) {
@@ -29,50 +27,52 @@ class EarbudsWidget : AppWidgetProvider() {
             }.start()
         }
 
-        fun updateAll(context: Context, statusOverride: String? = null) {
+        /** Redraws every widget. [pendingMode] gets an outline while it's switching. */
+        fun updateAll(context: Context, pendingMode: Int? = null) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, EarbudsWidget::class.java))
             if (ids.isEmpty()) return
-            manager.updateAppWidget(ids, buildViews(context, Earbuds.load(context), statusOverride))
+            manager.updateAppWidget(ids, buildViews(context, Earbuds.load(context), pendingMode))
         }
 
-        private fun pending(context: Context, action: String, mode: Int = -1): PendingIntent {
-            val intent = Intent(context, EarbudsWidget::class.java).setAction(action)
-            if (mode >= 0) intent.putExtra(EXTRA_MODE, mode)
+        private fun pending(context: Context, mode: Int): PendingIntent {
+            val intent = Intent(context, EarbudsWidget::class.java)
+                .setAction(ACTION_SET_MODE)
+                .putExtra(EXTRA_MODE, mode)
             return PendingIntent.getBroadcast(
                 context,
-                if (mode >= 0) 10 + mode else 1,
+                10 + mode,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
         }
 
-        fun buildViews(context: Context, s: Snapshot, statusOverride: String?): RemoteViews {
+        fun buildViews(context: Context, s: Snapshot, pendingMode: Int?): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget)
-
-            val status = statusOverride ?: when {
-                s.error != null -> s.error
-                !s.connected -> "Not connected"
-                s.updatedAt > 0 -> DateFormat.getTimeFormat(context).format(Date(s.updatedAt))
-                else -> "Tap to refresh"
-            }
-            v.setTextViewText(R.id.status, status)
-
             val buttons = listOf(
                 Triple(Mode.NOISE_CANCELLING, R.id.btn_nc, Pair(R.id.icon_nc, R.id.label_nc)),
                 Triple(Mode.NORMAL, R.id.btn_normal, Pair(R.id.icon_normal, R.id.label_normal)),
                 Triple(Mode.TRANSPARENCY, R.id.btn_trans, Pair(R.id.icon_trans, R.id.label_trans)),
             )
             for ((mode, button, parts) in buttons) {
+                // Green only once the earbuds have confirmed this mode.
                 val active = s.connected && s.mode == mode
-                v.setInt(button, "setBackgroundResource", if (active) R.drawable.btn_on else R.drawable.btn_off)
-                v.setInt(parts.first, "setColorFilter", if (active) ON_TEXT else OFF_TEXT)
-                v.setTextColor(parts.second, if (active) ON_TEXT else OFF_TEXT)
-                v.setOnClickPendingIntent(button, pending(context, ACTION_SET_MODE, mode))
+                val waiting = !active && pendingMode == mode
+                val background = when {
+                    active -> R.drawable.btn_on
+                    waiting -> R.drawable.btn_pending
+                    else -> R.drawable.btn_off
+                }
+                val color = when {
+                    active -> ON_TEXT
+                    waiting -> PENDING_TEXT
+                    else -> OFF_TEXT
+                }
+                v.setInt(button, "setBackgroundResource", background)
+                v.setInt(parts.first, "setColorFilter", color)
+                v.setTextColor(parts.second, color)
+                v.setOnClickPendingIntent(button, pending(context, mode))
             }
-
-            val refresh = pending(context, ACTION_REFRESH)
-            v.setOnClickPendingIntent(R.id.header, refresh)
             return v
         }
     }
@@ -86,26 +86,17 @@ class EarbudsWidget : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_SET_MODE -> {
-                val mode = intent.getIntExtra(EXTRA_MODE, -1)
-                if (mode !in 0..2) return
-                // Show the tap right away, then confirm with the earbuds.
-                Earbuds.save(context, Earbuds.load(context).copy(mode = mode))
-                updateAll(context, "Switching…")
-                runAsync(this) {
-                    Earbuds.refresh(context, setMode = mode)
-                    updateAll(context)
-                }
+        if (intent.action == ACTION_SET_MODE) {
+            val mode = intent.getIntExtra(EXTRA_MODE, -1)
+            if (mode !in 0..2) return
+            // Outline the tapped button; it only turns green once the earbuds confirm.
+            updateAll(context, pendingMode = mode)
+            runAsync(this) {
+                Earbuds.refresh(context, setMode = mode)
+                updateAll(context)
             }
-            ACTION_REFRESH -> {
-                updateAll(context, "Refreshing…")
-                runAsync(this) {
-                    Earbuds.refresh(context)
-                    updateAll(context)
-                }
-            }
-            else -> super.onReceive(context, intent)
+        } else {
+            super.onReceive(context, intent)
         }
     }
 }
@@ -115,13 +106,8 @@ class ConnectionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val connected = intent.action == "android.bluetooth.device.action.ACL_CONNECTED"
         EarbudsWidget.runAsync(this) {
-            if (connected) {
-                Thread.sleep(4000) // give the earbuds a moment to finish connecting
-                Earbuds.refresh(context)
-            } else {
-                Thread.sleep(1500)
-                Earbuds.refresh(context)
-            }
+            Thread.sleep(if (connected) 4000 else 1500)
+            Earbuds.refresh(context)
             EarbudsWidget.updateAll(context)
         }
     }

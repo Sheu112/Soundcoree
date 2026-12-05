@@ -94,23 +94,9 @@ class MainActivity : Activity() {
     private fun runTest() {
         info.text = "Testing…"
         Thread {
-            val d = Earbuds.refresh(this)
+            val result = Earbuds.refresh(this)
             EarbudsWidget.updateAll(this)
-            val s = Earbuds.load(this)
-            val text = buildString {
-                appendLine("Earbuds: ${d.deviceName ?: "not found"}")
-                appendLine()
-                appendLine("Exact per-bud battery (Fast Pair):")
-                appendLine("  ${d.fastPair}")
-                appendLine()
-                appendLine("Bluetooth settings battery number:")
-                appendLine("  ${d.bluetoothLevel}")
-                appendLine()
-                appendLine("Soundcore connection (modes + 5-step battery):")
-                appendLine("  ${d.soundcore}")
-                appendLine()
-                appendLine("Widget will show: L ${s.left}% R ${s.right}% Case ${s.case}%")
-            }
+            val text = "Result: $result"
             runOnUiThread { info.text = text }
         }.start()
     }

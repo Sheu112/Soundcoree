@@ -18,11 +18,8 @@ class EarbudsWidget : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.sheu.soundcoree.REFRESH"
         const val EXTRA_MODE = "mode"
 
-        private const val GREEN = 0xFF8FD694.toInt()
         private const val ON_TEXT = 0xFF0F2410.toInt()
         private const val OFF_TEXT = 0xE6FFFFFF.toInt()
-        private const val LOW = 0xFFFF8A80.toInt()
-        private const val WHITE = 0xFFFFFFFF.toInt()
 
         /** Runs [work] off the main thread, keeping the receiver alive until done. */
         fun runAsync(receiver: BroadcastReceiver, work: () -> Unit) {
@@ -50,26 +47,12 @@ class EarbudsWidget : AppWidgetProvider() {
             )
         }
 
-        private fun batteryText(value: Int, exact: Boolean, charging: Boolean): String {
-            if (value < 0) return "--"
-            val base = (if (exact) "" else "~") + "$value%"
-            return if (charging) "$base ⚡" else base
-        }
-
         fun buildViews(context: Context, s: Snapshot, statusOverride: String?): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget)
-
-            v.setTextViewText(R.id.bat_left, batteryText(s.left, s.leftExact, s.leftCharging))
-            v.setTextViewText(R.id.bat_right, batteryText(s.right, s.rightExact, s.rightCharging))
-            v.setTextViewText(R.id.bat_case, batteryText(s.case, s.caseExact, false))
-            v.setTextColor(R.id.bat_left, if (s.left in 0..20) LOW else WHITE)
-            v.setTextColor(R.id.bat_right, if (s.right in 0..20) LOW else WHITE)
-            v.setTextColor(R.id.bat_case, if (s.case in 0..20) LOW else WHITE)
 
             val status = statusOverride ?: when {
                 s.error != null -> s.error
                 !s.connected -> "Not connected"
-                s.bluetoothLevel >= 0 && !(s.leftExact && s.rightExact) -> "Bluetooth ${s.bluetoothLevel}%"
                 s.updatedAt > 0 -> DateFormat.getTimeFormat(context).format(Date(s.updatedAt))
                 else -> "Tap to refresh"
             }
@@ -89,7 +72,6 @@ class EarbudsWidget : AppWidgetProvider() {
             }
 
             val refresh = pending(context, ACTION_REFRESH)
-            v.setOnClickPendingIntent(R.id.battery_row, refresh)
             v.setOnClickPendingIntent(R.id.header, refresh)
             return v
         }

@@ -2,12 +2,9 @@
 <resources>
     <string name="app_name">Soundcoree</string>
     <string name="widget_name">Soundcoree</string>
-    <string name="widget_description">Earbud modes and battery</string>
+    <string name="widget_description">Earbud noise modes</string>
     <string name="device_name">P40i</string>
     <string name="tap_to_refresh">Tap to refresh</string>
-    <string name="left">Left</string>
-    <string name="right">Right</string>
-    <string name="case_label">Case</string>
     <string name="mode_nc">Noise Cancel</string>
     <string name="mode_normal">Normal</string>
     <string name="mode_transparency">Transparency</string>

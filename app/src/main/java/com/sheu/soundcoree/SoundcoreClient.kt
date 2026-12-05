@@ -19,12 +19,6 @@ object Mode {
 }
 
 class EarbudsState(
-    /** Battery steps 0..5, or -1 if unknown. */
-    val leftSteps: Int,
-    val rightSteps: Int,
-    val caseSteps: Int,
-    val leftCharging: Boolean,
-    val rightCharging: Boolean,
     val mode: Int,
     val soundModes: ByteArray,
 )
@@ -112,7 +106,6 @@ class SoundcoreClient(private val device: BluetoothDevice) {
         private const val VENDOR_PREFIX = "0cf12d31-fac3-4553-bd80-d6832e7"
         private const val SOUND_MODES_OFFSET = 119
         private const val SOUND_MODES_LENGTH = 7
-        private const val CASE_OFFSET = 37
     }
 
     private fun candidateUuids(): List<UUID> {
@@ -167,11 +160,15 @@ class SoundcoreClient(private val device: BluetoothDevice) {
                 modes[0] = setMode.toByte()
                 out.write(Proto.build(0x06, 0x81, modes))
                 out.flush()
-                Thread.sleep(250)
-                // Ask again so the widget shows what the earbuds actually did.
-                out.write(Proto.build(0x01, 0x01))
-                out.flush()
-                state = parseState(reader.waitFor(0x01, 0x01).body)
+                // The earbuds take a moment to switch, so asking right away
+                // returns the old mode. Ask again after a pause, a few times.
+                for (attempt in 1..4) {
+                    Thread.sleep(700)
+                    out.write(Proto.build(0x01, 0x01))
+                    out.flush()
+                    state = parseState(reader.waitFor(0x01, 0x01).body)
+                    if (state.mode == setMode) break
+                }
             }
             return state
         } finally {
@@ -184,9 +181,6 @@ class SoundcoreClient(private val device: BluetoothDevice) {
         if (body.size < SOUND_MODES_OFFSET + SOUND_MODES_LENGTH) {
             throw IOException("Unexpected reply from earbuds (${body.size} bytes)")
         }
-        fun u(i: Int) = body[i].toInt() and 0xFF
-        fun steps(i: Int) = u(i).takeIf { it in 0..5 } ?: -1
-
         val modes = body.copyOfRange(SOUND_MODES_OFFSET, SOUND_MODES_OFFSET + SOUND_MODES_LENGTH)
         val mode = modes[0].toInt() and 0xFF
         // Sanity checks so we never send garbage back if the layout is different.
@@ -194,14 +188,6 @@ class SoundcoreClient(private val device: BluetoothDevice) {
         if (mode !in 0..2 || transparency !in 0..1) {
             throw IOException("Earbud reply didn't match the P40i layout")
         }
-        return EarbudsState(
-            leftSteps = steps(2),
-            rightSteps = steps(3),
-            caseSteps = steps(CASE_OFFSET),
-            leftCharging = u(4) == 1,
-            rightCharging = u(5) == 1,
-            mode = mode,
-            soundModes = modes,
-        )
+        return EarbudsState(mode = mode, soundModes = modes)
     }
 }

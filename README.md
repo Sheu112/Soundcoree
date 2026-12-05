@@ -3,8 +3,7 @@
 A clean 4x2 home screen widget for Soundcore P40i earbuds:
 
 - Switch between **Noise Cancelling**, **Normal** and **Transparency** with one tap
-- See battery for the **left bud, right bud and case**
-- Tap the battery row or the header to refresh
+- Tap the header to refresh
 
 ## Install
 
@@ -14,12 +13,6 @@ A clean 4x2 home screen widget for Soundcore P40i earbuds:
 4. Add the widget: long-press your home screen → Widgets → Soundcoree.
 
 Every change pushed to `main` builds a new APK automatically. Installing it updates the app in place.
-
-## About the battery numbers
-
-The earbuds' own Soundcore connection only reports battery in 5 steps, so those show as `~20%`, `~40%` and so on.
-The app also tries to read the exact per-bud numbers Android gets from Google Fast Pair. When it can, they show without the `~`.
-The **Test connection** screen shows which sources work on your phone.
 
 ## Credits
 
